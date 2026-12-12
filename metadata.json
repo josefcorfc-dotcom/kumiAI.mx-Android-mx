@@ -1,0 +1,10 @@
+{
+  "name": "Remix NeuroBIN Aleph-Σ Live Audio Console",
+  "description": "Real-time Gemini Live Audio \u0026 Neural Generative Engine Control Center (Aleph-Σ v28.3.1-Omega) for GCP Project cantoriano-leyvajf.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
