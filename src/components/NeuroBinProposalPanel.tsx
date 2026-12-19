@@ -186,6 +186,39 @@ ORCID: https://orcid.org/0009-0007-6963-1205
           ORCID declarado: <a href="https://orcid.org/0009-0007-6963-1205" target="_blank" rel="noopener noreferrer" className="text-[#00ffcc] underline">0009-0007-6963-1205</a>
         </div>
       </div>
+
+      {/* Sumario & Consulta ISC */}
+      <div className="bg-[#050505] border border-[#1f1f1f] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[#f5f5f5] font-bold">
+            <ShieldCheck className="w-4 h-4 text-[#00ffcc]" />
+            <span>Sumario &amp; Consulta ISC (International Science Council)</span>
+          </div>
+          <p className="text-[#888888]">
+            Contacto sugerido para consulta de competencia: <strong className="text-[#ff8c00]">webmaster@council.science</strong>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText('webmaster@council.science');
+              onAddLog('SUCCESS', 'Correo ISC copiado: webmaster@council.science');
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-[#e0e0e0] font-bold transition"
+          >
+            <Copy className="w-3.5 h-3.5 text-[#FF4400]" />
+            <span>Copiar Correo ISC</span>
+          </button>
+          <a
+            href="mailto:webmaster@council.science?subject=Consulta%20de%20competencia%20-%20Propuesta%20NeuroBIN"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#091a12] hover:bg-[#0d281c] border border-[#14422b] text-[#00ffcc] font-bold transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Abrir Borrador</span>
+          </a>
+        </div>
+      </div>
     </div>
   );
 };

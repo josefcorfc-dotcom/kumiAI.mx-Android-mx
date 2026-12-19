@@ -21,7 +21,7 @@ export const AndroidAdkConsole: React.FC<AndroidAdkConsoleProps> = ({ config, on
   );
   const [isInstalling, setIsInstalling] = useState(false);
   const [isRunningAgent, setIsRunningAgent] = useState(false);
-  const [selectedTab, setSelectedTab] = useState<'terminal' | 'agent' | 'android'>('terminal');
+  const [selectedTab, setSelectedTab] = useState<'terminal' | 'agent' | 'android' | 'antigravity'>('terminal');
   const [agentName, setAgentName] = useState("KumiAutonomousAgent");
   const [agentTask, setAgentTask] = useState("Ejecutar bucle de diagnóstico de entropía CML y emitiendo telemetría SAT");
   const [copiedCode, setCopiedCode] = useState(false);
@@ -173,6 +173,14 @@ class MainActivity : AppCompatActivity() {
             <Smartphone className="w-3.5 h-3.5" />
             <span>Android Release</span>
           </button>
+
+          <button
+            onClick={() => setSelectedTab('antigravity')}
+            className={`px-3 py-1.5 rounded-lg flex items-center space-x-1.5 font-bold transition ${selectedTab === 'antigravity' ? 'bg-[#FF4400] text-[#050505]' : 'text-[#888888] hover:text-[#cccccc]'}`}
+          >
+            <Terminal className="w-3.5 h-3.5" />
+            <span>Antigravity</span>
+          </button>
         </div>
       </div>
 
@@ -305,6 +313,56 @@ class MainActivity : AppCompatActivity() {
               </button>
             </div>
             <pre className="overflow-x-auto py-3 text-[11px] text-[#f5f5f5] font-mono leading-relaxed">{kotlinAndroidSnippet}</pre>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: Google Antigravity & Interactions API */}
+      {selectedTab === 'antigravity' && (
+        <div className="space-y-4 font-mono text-xs">
+          <div className="bg-[#050505] p-4 rounded-xl border border-[#1a1a1a] space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-[#1a1a1a] text-[10px] text-[#888888]">
+              <span>Instalación y ejecución local (sin exponer claves)</span>
+              <button
+                onClick={() => handleCopyCode('pip install google-antigravity\npython ./examples/getting_started/hello_world.py\npython kumi_gemini.py --ask-key --allow-send --prompt "Explica cómo funciona la IA en pocas palabras."')}
+                className="flex items-center space-x-1 text-[#FF4400] hover:underline"
+              >
+                {copiedCode ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedCode ? 'Copiado' : 'Copiar comandos'}</span>
+              </button>
+            </div>
+            <pre className="overflow-x-auto py-2 text-[11px] text-[#00ffcc] leading-relaxed">{`# Configurar una clave NUEVA únicamente en tu terminal local (no en el chat ni APK)
+export GEMINI_API_KEY="TU_CLAVE_NUEVA_SEGURA"
+
+pip install google-antigravity
+python ./examples/getting_started/hello_world.py
+
+# Cliente kumi_gemini con solicitud oculta de clave y consentimiento explícito
+python kumi_gemini.py --ask-key --allow-send --prompt "Explica cómo funciona la IA en pocas palabras."`}</pre>
+          </div>
+
+          <div className="bg-[#050505] p-4 rounded-xl border border-[#1a1a1a] space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-[#1a1a1a] text-[10px] text-[#888888]">
+              <span>Interactions API — antigravity-preview-09-2026</span>
+              <button
+                onClick={() => handleCopyCode(`curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \\\n  -H "Content-Type: application/json" \\\n  -H "x-goog-api-key: $GEMINI_API_KEY" \\\n  -d '{"agent":"antigravity-preview-09-2026","input":[{"type":"text","text":"Write a Python script that generates the first 20 Fibonacci numbers and saves them to fibonacci.txt. Then read the file and print its contents."}],"environment":{"type":"remote"}}'`)}
+                className="flex items-center space-x-1 text-[#FF4400] hover:underline"
+              >
+                <Copy className="w-3 h-3" />
+                <span>Copiar curl</span>
+              </button>
+            </div>
+            <pre className="overflow-x-auto py-2 text-[11px] text-cyan-300 leading-relaxed">{`curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \\
+  -H "Content-Type: application/json" \\
+  -H "x-goog-api-key: $GEMINI_API_KEY" \\
+  -d '{
+    "agent": "antigravity-preview-09-2026",
+    "input": [{
+      "type": "text",
+      "text": "Write a Python script that generates the first 20 Fibonacci numbers and saves them to fibonacci.txt. Then read the file and print its contents."
+    }],
+    "environment": { "type": "remote" }
+  }'`}</pre>
           </div>
         </div>
       )}
