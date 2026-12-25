@@ -13,8 +13,9 @@ import { TetraPlanarPanel } from './components/TetraPlanarPanel';
 import { PilotDevicePanel } from './components/PilotDevicePanel';
 import { FourLayerDemoPanel } from './components/FourLayerDemoPanel';
 import { AndroidGeminiBridgePanel } from './components/AndroidGeminiBridgePanel';
+import { PolicyPanel } from './components/PolicyPanel';
 import { EngineConfig, SystemLog, ChatMessage } from './types';
-import { Terminal, Radio, Server, FileCode, Activity, Tv, Package, Shield, FileText, Layers, Smartphone, Cpu, Sparkles } from 'lucide-react';
+import { Terminal, Radio, Server, FileCode, Activity, Tv, Package, Shield, ShieldCheck, FileText, Layers, Smartphone, Cpu, Sparkles } from 'lucide-react';
 
 export default function App() {
   const [config, setConfig] = useState<EngineConfig | null>(null);
@@ -22,7 +23,7 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isPulseLoading, setIsPulseLoading] = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'bridge' | 'console' | 'adk' | 'trinitarian' | 'audio' | 'swift' | 'logs' | 'video8k' | 'proposal' | 'tetraplanar' | 'pilot' | 'fourlayer'>('bridge');
+  const [activeTab, setActiveTab] = useState<'policy' | 'bridge' | 'console' | 'adk' | 'trinitarian' | 'audio' | 'swift' | 'logs' | 'video8k' | 'proposal' | 'tetraplanar' | 'pilot' | 'fourlayer'>('bridge');
 
   // Fetch initial system config & logs
   useEffect(() => {
@@ -225,6 +226,19 @@ export default function App() {
         {/* Tab Selector for Mobile / Desktop View Focus */}
         <div className="flex items-center space-x-2 border-b border-[#1a1a1a] pb-2 font-mono overflow-x-auto">
           <button
+            id="tab-policy"
+            onClick={() => setActiveTab('policy')}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
+              activeTab === 'policy'
+                ? 'bg-[#091a12] text-[#00ffcc] border border-[#14422b] shadow-md'
+                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 text-[#00ffcc]" />
+            <span>Política (Policy)</span>
+          </button>
+
+          <button
             id="tab-bridge"
             onClick={() => setActiveTab('bridge')}
             className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
@@ -382,7 +396,11 @@ export default function App() {
         </div>
 
         {/* Tab 1: Console or All Panels Grid */}
-        {activeTab === 'bridge' ? (
+        {activeTab === 'policy' ? (
+          <div className="w-full">
+            <PolicyPanel config={config} onAddLog={handleAddLog} />
+          </div>
+        ) : activeTab === 'bridge' ? (
           <div className="w-full space-y-6">
             <AndroidGeminiBridgePanel config={config} onAddLog={handleAddLog} />
             <SystemLogsPanel
@@ -544,7 +562,7 @@ export default function App() {
               </a>
             </p>
             <p>
-              Proyecto Firebase: <strong className="text-[#FF4400]">cantoriano-leyvajf</strong> • Billing: <strong className="text-[#cccccc]">017156-C4E7ED-50B19F</strong>
+              Proyecto Firebase: <strong className="text-[#FF4400]">cantoriano-leyvajf</strong> • Org: <strong className="text-[#cccccc]">josefcorfc-org</strong> • Billing (Cuenta pagada): <strong className="text-[#00ffcc]">Sanqui · 01B478-004B16-40C51C</strong>
             </p>
           </div>
         </div>

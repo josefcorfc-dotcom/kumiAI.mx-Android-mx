@@ -36,11 +36,11 @@ from google.genai import types
 
 kumi_agent = Agent(
     name="${agentName}",
-    model="gemini-3.6-flash",
+    model="gemini-helium",
     description="Agente Autónomo KUMI-AI para Android / Termux",
     instructions="""
     Operador: ${config?.operator || 'JOSÉ FRANCISCO CANTORIANO LEYVA'}
-    Nodo: ${config?.nodeId || 'SQ-3000_G6'}
+    Nodo: ${config?.nodeId || 'MX-SQ-3000_G6'}
     Namespace: ${config?.namespace || 'ℵ₁'}
     Sello de Custodia: ${config?.custodySeal || 'AEA-LOCKED-512-CANTOR-V25'}
     """
@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
         
         // Initialize ADK Agent Connection
         val projectId = "${config?.projectId || 'cantoriano-leyvajf'}"
-        val nodeId = "${config?.nodeId || 'SQ-3000_G6'}"
+        val nodeId = "${config?.nodeId || 'MX-SQ-3000_G6'}"
         
         println("KUMI-AI Android Engine Initialized. Node: $nodeId, Project: $projectId")
     }
@@ -122,6 +122,19 @@ class MainActivity : AppCompatActivity() {
     navigator.clipboard.writeText(text);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
+  };
+
+  const handleDownloadPython = () => {
+    const blob = new Blob([pythonSnippet], { type: 'text/x-python;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kumi_adk_agent.py`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    onAddLog('SUCCESS', 'Script kumi_adk_agent.py descargado.');
   };
 
   return (
@@ -258,13 +271,24 @@ class MainActivity : AppCompatActivity() {
           <div className="relative bg-[#050505] p-4 rounded-xl border border-[#1a1a1a] text-[#38bdf8]">
             <div className="flex items-center justify-between pb-2 border-b border-[#1a1a1a] text-[10px] text-[#888888]">
               <span>kumi_adk_agent.py (Google Agent Development Kit)</span>
-              <button
-                onClick={() => handleCopyCode(pythonSnippet)}
-                className="flex items-center space-x-1 text-[#FF4400] hover:underline"
-              >
-                {copiedCode ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedCode ? 'Copiado' : 'Copiar Código'}</span>
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode(pythonSnippet)}
+                  className="flex items-center space-x-1 text-[#FF4400] hover:underline"
+                >
+                  {copiedCode ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedCode ? 'Copiado' : 'Copiar Código'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPython}
+                  className="flex items-center space-x-1 text-[#00ffcc] hover:underline"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Descargar .py</span>
+                </button>
+              </div>
             </div>
             <pre className="overflow-x-auto py-3 text-[11px] text-[#e0e0e0] font-mono leading-relaxed">{pythonSnippet}</pre>
           </div>
@@ -324,14 +348,17 @@ class MainActivity : AppCompatActivity() {
             <div className="flex items-center justify-between pb-2 border-b border-[#1a1a1a] text-[10px] text-[#888888]">
               <span>Instalación y ejecución local (sin exponer claves)</span>
               <button
-                onClick={() => handleCopyCode('pip install google-antigravity\npython ./examples/getting_started/hello_world.py\npython kumi_gemini.py --ask-key --allow-send --prompt "Explica cómo funciona la IA en pocas palabras."')}
+                onClick={() => handleCopyCode('npx skills add firebase/agent-skills --agent=antigravity\npip install google-antigravity\npython ./examples/getting_started/hello_world.py\npython kumi_gemini.py --ask-key --allow-send --prompt "Explica cómo funciona la IA en pocas palabras."')}
                 className="flex items-center space-x-1 text-[#FF4400] hover:underline"
               >
                 {copiedCode ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedCode ? 'Copiado' : 'Copiar comandos'}</span>
               </button>
             </div>
-            <pre className="overflow-x-auto py-2 text-[11px] text-[#00ffcc] leading-relaxed">{`# Configurar una clave NUEVA únicamente en tu terminal local (no en el chat ni APK)
+            <pre className="overflow-x-auto py-2 text-[11px] text-[#00ffcc] leading-relaxed">{`# Instalar Firebase Agent Skills en tu entorno local de Antigravity
+npx skills add firebase/agent-skills --agent=antigravity
+
+# Configurar una clave NUEVA únicamente en tu terminal local (no en el chat ni APK)
 export GEMINI_API_KEY="TU_CLAVE_NUEVA_SEGURA"
 
 pip install google-antigravity

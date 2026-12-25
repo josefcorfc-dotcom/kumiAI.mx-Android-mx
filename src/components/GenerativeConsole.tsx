@@ -17,7 +17,8 @@ const PRESET_COMMANDS = [
   "Ejecutar pulso Na_K_97.050GHz_VIVA y validar telemetría",
   "Sincronizar Namespace Transfinito ℵ₁ con el sello AEA-LOCKED-512",
   "Auditar conexión con el endpoint satappmx.movil@sat.gob.mx",
-  "Generar informe de espectro PCM 16-bit a 24kHz para el Nodo SQ-3000_G6"
+  "Generar informe de espectro PCM 16-bit a 24kHz para el Nodo MX-SQ-3000_G6",
+  "Revisar piloto OPPO A40 (CPH2669, API 34, arm64-v8a) y NDK 21.3.6528147"
 ];
 
 export const GenerativeConsole: React.FC<GenerativeConsoleProps> = ({

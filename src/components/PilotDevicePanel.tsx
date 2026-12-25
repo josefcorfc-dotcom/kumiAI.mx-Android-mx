@@ -43,7 +43,10 @@ export const PilotDevicePanel: React.FC<PilotDevicePanelProps> = ({ config, onAd
     gcsBucket: 'gs://kumi-ghost-alef-g6-000155',
     license: 'Apache License 2.0',
     postulate: '∞ - n = Capacidad residual operativa perpetua',
-    billingAccount: '017156-C4E7ED-50B19F',
+    billingAccount: '01B478-004B16-40C51C',
+    billingAccountName: 'Sanqui',
+    billingTier: 'Cuenta pagada',
+    organization: 'josefcorfc-org',
     orcid: 'https://orcid.org/0009-0007-6963-1205',
   };
 
@@ -65,10 +68,101 @@ export const PilotDevicePanel: React.FC<PilotDevicePanelProps> = ({ config, onAd
     { id: 'PV-05', label: 'Revisión independiente antes de piloto externo' },
   ];
 
-  const [shaResult, setShaResult] = useState<{ fileName: string; sizeBytes: number; hash: string } | null>(null);
+  const [shaResult, setShaResult] = useState<{
+    fileName: string;
+    sizeBytes: number;
+    hash: string;
+    isPackage?: boolean;
+    arm64Libs?: string[];
+    otherAbis?: string[];
+  } | null>(null);
   const [shaError, setShaError] = useState<string | null>(null);
   const [isHashing, setIsHashing] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [workflowOption, setWorkflowOption] = useState<'A' | 'B'>('A');
+
+  // Lightweight ZIP Central Directory reader (no external deps) to inspect .apk/.aab native libs
+  const inspectApkOrAab = (buffer: ArrayBuffer): { arm64Libs: string[]; otherAbis: string[] } => {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    // Search backward for End of Central Directory signature 0x06054b50
+    const minPos = Math.max(0, bytes.length - 65557);
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= minPos; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) return { arm64Libs: [], otherAbis: [] };
+
+    const cdSize = view.getUint32(eocdOffset + 12, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const decoder = new TextDecoder('utf-8');
+    const arm64Libs: string[] = [];
+    const abiSet = new Set<string>();
+
+    let ptr = cdOffset;
+    const end = Math.min(bytes.length, cdOffset + cdSize);
+    while (ptr + 46 <= end) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const nameStart = ptr + 46;
+      const nameEnd = nameStart + nameLen;
+      if (nameEnd > bytes.length) break;
+      const entryName = decoder.decode(bytes.subarray(nameStart, nameEnd));
+      const match = entryName.match(/^(?:base\/)?lib\/([^/]+)\/(.+\.so)$/i);
+      if (match) {
+        const abi = match[1];
+        if (abi === 'arm64-v8a') {
+          arm64Libs.push(entryName);
+        } else {
+          abiSet.add(abi);
+        }
+      }
+      ptr = nameEnd + extraLen + commentLen;
+    }
+    return { arm64Libs: arm64Libs.sort(), otherAbis: Array.from(abiSet).sort() };
+  };
+
+  const workflowOptionAYaml = `# Paso "Verificar APK y firma de pruebas":
+# printf 'APK_PATH=%s\\n' "entrega/$NAME" >> "$GITHUB_ENV"
+
+      - name: Ofrecer APK para descargar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: \${{ env.APK_PATH }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 7`;
+
+  const workflowOptionBYaml = `      - name: Ofrecer APK para descargar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kumi-oppo-prueba
+          path: |
+            entrega/kumi-oppo-*-prueba.apk
+            .github/workflows/compilar-kumi.yml
+            preparar-kumi-android.py
+          if-no-files-found: error
+          retention-days: 7`;
+
+  const activeWorkflowYaml = workflowOption === 'A' ? workflowOptionAYaml : workflowOptionBYaml;
+
+  const handleDownloadWorkflowPatch = () => {
+    const blob = new Blob([activeWorkflowYaml + '\n'], { type: 'text/yaml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `compilar-kumi-opcion-${workflowOption}.yml`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    onAddLog('SUCCESS', `Parche YAML compilar-kumi.yml (Opción ${workflowOption}) descargado.`);
+  };
 
   const adbCommands = {
     gradle: `android {\n  ndkVersion "${pilot.ndkVersion}"\n}`,
@@ -76,6 +170,20 @@ export const PilotDevicePanel: React.FC<PilotDevicePanelProps> = ({ config, onAd
     checkAbi: `adb shell getprop ro.product.cpu.abi`,
     checkDevice: `adb shell getprop ro.product.model && adb shell getprop ro.build.version.release`,
   };
+
+  const ndkVerifyScript = `# 1) Comprobar versión NDK en build.gradle / local.properties / source.properties
+grep -n "ndkVersion" app/build.gradle* || true
+grep -n "ndk.dir" local.properties || true
+grep -n "Pkg.Revision" "$ANDROID_NDK_HOME/source.properties" 2>/dev/null || grep -n "Pkg.Revision" "<NDK_DIR>/source.properties"
+# Esperado: Pkg.Revision = ${pilot.ndkVersion}
+
+# 2) Validar librerías .so bajo lib/arm64-v8a/ en APK o AAB
+unzip -l ${pilot.apkVariant} | grep -E '(base/)?lib/arm64-v8a/.*\\.so$'
+
+# 3) Comprobar carga sin errores en Logcat durante prueba en OPPO A40 (${pilot.deviceCode})
+adb logcat -c
+adb shell am start -n mx.kumi.ai/.MainActivity
+adb logcat | grep -iE 'nativeloader|dlopen|UnsatisfiedLinkError|KumiVerifyNode'`;
 
   const handleCopy = (label: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -95,8 +203,23 @@ export const PilotDevicePanel: React.FC<PilotDevicePanelProps> = ({ config, onAd
       const hashHex = Array.from(new Uint8Array(digest))
         .map(b => b.toString(16).padStart(2, '0'))
         .join('');
-      setShaResult({ fileName: file.name, sizeBytes: file.size, hash: hashHex });
-      onAddLog('SUCCESS', `Huella SHA-256 calculada localmente para ${file.name}`, hashHex);
+      const isPackage = /\.(apk|aab|zip)$/i.test(file.name);
+      const pkgInfo = isPackage ? inspectApkOrAab(buffer) : undefined;
+      setShaResult({
+        fileName: file.name,
+        sizeBytes: file.size,
+        hash: hashHex,
+        isPackage,
+        arm64Libs: pkgInfo?.arm64Libs,
+        otherAbis: pkgInfo?.otherAbis,
+      });
+      onAddLog(
+        'SUCCESS',
+        `Huella SHA-256 calculada localmente para ${file.name}`,
+        isPackage
+          ? `${hashHex} | lib/arm64-v8a/*.so: ${pkgInfo?.arm64Libs.length ?? 0}`
+          : hashHex
+      );
     } catch (err: any) {
       setShaError(err?.message || 'No se pudo calcular la huella SHA-256 en este navegador.');
     } finally {
@@ -140,7 +263,8 @@ export const PilotDevicePanel: React.FC<PilotDevicePanelProps> = ({ config, onAd
 - **Operador:** ${config?.operator || 'José Francisco Cantoriano Leyva (CALF8712186T5)'}
 - **ORCID:** ${custody.orcid}
 - **Proyecto GCP / Firebase:** ${config?.projectId || 'cantoriano-leyvajf'}
-- **Billing ID:** ${custody.billingAccount}
+- **Organización:** ${custody.organization || 'josefcorfc-org'}
+- **Billing ID:** ${custody.billingAccountName || 'Sanqui'} · ${custody.billingAccount} (${custody.billingTier || 'Cuenta pagada'})
 
 ## Especificación del Dispositivo Piloto
 - **Marca / Modelo:** ${pilot.brand} ${pilot.model} (${pilot.deviceCode})
@@ -283,7 +407,7 @@ ${
           {shaError && <p className="text-xs text-rose-400">{shaError}</p>}
 
           {shaResult ? (
-            <div className="bg-[#0d0d0d] border border-[#1f1f1f] rounded-lg p-3 text-xs space-y-1.5">
+            <div className="bg-[#0d0d0d] border border-[#1f1f1f] rounded-lg p-3 text-xs space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[#e0e0e0] font-bold">{shaResult.fileName}</span>
                 <span className="text-[#888888]">{shaResult.sizeBytes.toLocaleString()} bytes</span>
@@ -299,12 +423,57 @@ ${
                   {copiedCmd === 'SHA-256' ? <Check className="w-3.5 h-3.5 text-[#00ffcc]" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
+              {shaResult.isPackage && (
+                <div className="pt-2 border-t border-[#1f1f1f] space-y-1.5 text-[11px]">
+                  {shaResult.arm64Libs && shaResult.arm64Libs.length > 0 ? (
+                    <>
+                      <div className="text-[#00ffcc] font-bold">
+                        OK: {shaResult.arm64Libs.length} librería(s) .so encontradas en lib/arm64-v8a/
+                      </div>
+                      <ul className="space-y-0.5 text-cyan-300 text-[10px] max-h-28 overflow-y-auto">
+                        {shaResult.arm64Libs.map(lib => (
+                          <li key={lib}>• {lib}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <div className="text-amber-400 font-bold">
+                      ADVERTENCIA: No se detectaron librerías .so bajo lib/arm64-v8a/ en este paquete.
+                    </div>
+                  )}
+                  {shaResult.otherAbis && shaResult.otherAbis.length > 0 && (
+                    <div className="text-[#888888] text-[10px]">
+                      Otras ABIs presentes: {shaResult.otherAbis.join(', ')}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-[11px] text-[#777777]">
-              Selecciona un archivo local para calcular su resumen criptográfico SHA-256 usando Web Crypto API.
+              Selecciona un archivo .apk / .aab local para calcular su SHA-256 e inspeccionar librerías <code className="text-cyan-300">lib/arm64-v8a/*.so</code> sin subirlo.
             </p>
           )}
+        </div>
+
+        {/* NDK 21.3.6528147 & Logcat Verification Script */}
+        <div className="bg-[#050505] border border-[#1a1a1a] rounded-xl p-4 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1a1a1a] pb-2">
+            <span className="text-[11px] text-[#00ffcc] font-bold">
+              Validación en Máquina de Compilación (Pkg.Revision = {pilot.ndkVersion} &amp; lib/arm64-v8a/)
+            </span>
+            <button
+              type="button"
+              onClick={() => handleCopy('NDK + Logcat', ndkVerifyScript)}
+              className="inline-flex items-center gap-1 text-[10px] text-[#ff8c00] hover:text-[#FF4400]"
+            >
+              {copiedCmd === 'NDK + Logcat' ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
+              <span>{copiedCmd === 'NDK + Logcat' ? 'Copiado' : 'Copiar verificación'}</span>
+            </button>
+          </div>
+          <pre className="text-[11px] text-emerald-300 whitespace-pre-wrap break-all leading-relaxed">
+            {ndkVerifyScript}
+          </pre>
         </div>
 
         {/* Gradle & ADB Commands */}
@@ -381,9 +550,14 @@ ${
           </div>
 
           <div className="bg-[#050505] border border-[#1a1a1a] rounded-xl p-3 space-y-1">
-            <div className="text-[#777777]">Proyecto GCP / Billing</div>
+            <div className="text-[#777777]">Proyecto GCP / Billing / Org</div>
             <div className="text-[#f5f5f5] font-bold">{config?.projectId || 'cantoriano-leyvajf'}</div>
-            <div className="text-[#888888] text-[11px]">{custody.billingAccount}</div>
+            <div className="text-[#00ffcc] text-[11px] font-bold">
+              {custody.billingAccountName || 'Sanqui'} · {custody.billingAccount}
+            </div>
+            <div className="text-[#888888] text-[11px]">
+              {custody.billingTier || 'Cuenta pagada'} • Org: {custody.organization || 'josefcorfc-org'}
+            </div>
           </div>
 
           <div className="bg-[#050505] border border-[#1a1a1a] rounded-xl p-3 space-y-1">
@@ -455,6 +629,79 @@ ${
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Corrección de compilar-kumi.yml (GitHub Actions) */}
+      <div className="bg-[#0d0d0d] border border-[#1f1f1f] rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#1f1f1f] pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-[#f5f5f5] uppercase tracking-wider">
+              Corrección de Workflow · compilar-kumi.yml
+            </h3>
+            <p className="text-xs text-[#888888]">
+              Corrige <code className="text-rose-300">if-no-files-found: error</code> y el booleano <code className="text-amber-300">archive</code> en <code className="text-cyan-300">actions/upload-artifact@v7.0.2</code>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setWorkflowOption('A')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                workflowOption === 'A'
+                  ? 'bg-[#FF4400] text-[#050505] border-[#FF4400]'
+                  : 'bg-[#050505] text-[#aaaaaa] border-[#222222] hover:text-[#e0e0e0]'
+              }`}
+            >
+              Opción A (APK directo)
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkflowOption('B')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                workflowOption === 'B'
+                  ? 'bg-[#FF4400] text-[#050505] border-[#FF4400]'
+                  : 'bg-[#050505] text-[#aaaaaa] border-[#222222] hover:text-[#e0e0e0]'
+              }`}
+            >
+              Opción B (ZIP + scripts)
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-[#050505] border border-[#1a1a1a] rounded-xl p-4 space-y-2">
+          <div className="flex items-center justify-between text-[10px] text-[#888888] border-b border-[#1a1a1a] pb-2">
+            <span>
+              {workflowOption === 'A'
+                ? 'APK sin comprimir (archive: false + $GITHUB_ENV APK_PATH)'
+                : 'Paquete ZIP con APK, compilar-kumi.yml y preparar-kumi-android.py'}
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleCopy(`YAML Opción ${workflowOption}`, activeWorkflowYaml)}
+                className="inline-flex items-center gap-1 text-[#ff8c00] hover:text-[#FF4400]"
+              >
+                {copiedCmd === `YAML Opción ${workflowOption}` ? <Check className="w-3 h-3 text-[#00ffcc]" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedCmd === `YAML Opción ${workflowOption}` ? 'Copiado' : 'Copiar YAML'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadWorkflowPatch}
+                className="inline-flex items-center gap-1 text-[#00ffcc] hover:text-[#52ffe0]"
+              >
+                <Download className="w-3 h-3" />
+                <span>Descargar .yml</span>
+              </button>
+            </div>
+          </div>
+          <pre className="text-[11px] text-cyan-300 whitespace-pre overflow-x-auto leading-relaxed py-1">
+            {activeWorkflowYaml}
+          </pre>
+        </div>
+
+        <p className="text-[11px] text-[#888888] leading-relaxed">
+          Sugerencia adicional: agrega <code className="text-[#00ffcc]">cache: gradle</code> en el segundo paso <code className="text-[#e0e0e0]">setup-java</code> (JDK 17) para evitar descargar dependencias de Gradle en cada ejecución y actualiza el hash de <code className="text-[#e0e0e0]">sha256sum --check --strict</code> si modificas <code className="text-[#e0e0e0]">preparar-kumi-android.py</code>.
+        </p>
       </div>
     </div>
   );

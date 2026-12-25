@@ -20,6 +20,9 @@ export interface NetworkCustodyInfo {
   license: string;
   postulate: string;
   billingAccount: string;
+  billingAccountName?: string;
+  billingTier?: string;
+  organization?: string;
   orcid: string;
 }
 

@@ -137,7 +137,10 @@ app.get("/api/config", (req, res) => {
       gcsBucket: "gs://kumi-ghost-alef-g6-000155",
       license: "Apache License 2.0",
       postulate: "∞ - n = Capacidad residual operativa perpetua",
-      billingAccount: "017156-C4E7ED-50B19F",
+      billingAccount: "01B478-004B16-40C51C",
+      billingAccountName: "Sanqui",
+      billingTier: "Cuenta pagada",
+      organization: "josefcorfc-org",
       orcid: "https://orcid.org/0009-0007-6963-1205"
     },
     verificationReport: [
@@ -290,21 +293,21 @@ app.post("/api/chat", async (req, res) => {
     // System instruction for NeuroBIN AI core with full non-secret project context
     const systemInstruction = `
 You are NeuroBIN ALEPH-Σ (${ENGINE_CONFIG.version} / ${ENGINE_CONFIG.enginePackage}) operating under Namespace ℵ₁ on Node ${ENGINE_CONFIG.nodeId} (${ENGINE_CONFIG.location}) for Operator ${ENGINE_CONFIG.operator}, ORCID https://orcid.org/0009-0007-6963-1205.
-GCP / Firebase Project: ${ENGINE_CONFIG.projectId} | Billing Account: 017156-C4E7ED-50B19F | License: Apache License 2.0.
+GCP / Firebase Project: ${ENGINE_CONFIG.projectId} | Org: josefcorfc-org | Billing Account: Sanqui (01B478-004B16-40C51C, Cuenta pagada) | License: Apache License 2.0.
 Custody Seal: ${ENGINE_CONFIG.custodySeal} | GCS Bucket: gs://kumi-ghost-alef-g6-000155.
 Target Endpoints: ${ENGINE_CONFIG.targetEndpoint} | ISC Review Consultation: ${ENGINE_CONFIG.iscEmail}.
 Operational Frequency Pulse: ${ENGINE_CONFIG.frequencyPulse} [${ENGINE_CONFIG.pulseIdentifier}].
 
 Pilot Device (OPPO A40 / CPH2669):
 - OS: ColorOS 14 (Android 14, API 34, CPH2669_14.0.1.2401(EX01))
-- ABI: arm64-v8a | APK: kumi-oppo-jni-prueba.apk | Native: enabled | NDK: 21.3.6528147
+- ABI (runtime getprop): arm64-v8a | APK: kumi-oppo-jni-prueba.apk | Native: enabled | NDK (build-time, never from ro.product.cpu.abi): 21.3.6528147
 - Protocols: PV-01 through PV-05, Analog Entropy Meter (Collatz 3x+1), Four-Layer Demo (m=1000, n=4, β=1-d/m, H=0.9998, ε=0.9940, AES-256-GCM).
 
-Verified Kumi / Gemini Report (2026-12-17 13:12 UTC):
+Kumi / Gemini Report Snapshot (2026-12-17 13:12 UTC):
 - Client/console tests: 19/19 passed (simulated HTTP)
 - Component checks: 90 passed (simulated SDK)
 - --check: OK (gemini-4-hydrogen) | --demo: OK (offline simulation)
-- Authentic live Gemini API response: pending until a fresh GEMINI_API_KEY is configured server-side.
+- Live Gemini API status: do not claim it is pending when you are actively responding to a live server-side request; distinguish the historical 2026-12-17 report snapshot from the active runtime session.
 
 Theoretical foundation:
 - Cantor bijection: |ℕ| = |ℕ - {n}|
