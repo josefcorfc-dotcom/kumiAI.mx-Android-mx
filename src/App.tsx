@@ -8,14 +8,8 @@ import { SystemLogsPanel } from './components/SystemLogsPanel';
 import { Video8kMatrixInspector } from './components/Video8kMatrixInspector';
 import { TrinitarianControlPanel } from './components/TrinitarianControlPanel';
 import { AndroidAdkConsole } from './components/AndroidAdkConsole';
-import { NeuroBinProposalPanel } from './components/NeuroBinProposalPanel';
-import { TetraPlanarPanel } from './components/TetraPlanarPanel';
-import { PilotDevicePanel } from './components/PilotDevicePanel';
-import { FourLayerDemoPanel } from './components/FourLayerDemoPanel';
-import { AndroidGeminiBridgePanel } from './components/AndroidGeminiBridgePanel';
-import { PolicyPanel } from './components/PolicyPanel';
 import { EngineConfig, SystemLog, ChatMessage } from './types';
-import { Terminal, Radio, Server, FileCode, Activity, Tv, Package, Shield, ShieldCheck, FileText, Layers, Smartphone, Cpu, Sparkles } from 'lucide-react';
+import { Terminal, Radio, Server, FileCode, Activity, Tv, Package, Shield } from 'lucide-react';
 
 export default function App() {
   const [config, setConfig] = useState<EngineConfig | null>(null);
@@ -23,7 +17,7 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isPulseLoading, setIsPulseLoading] = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'policy' | 'bridge' | 'console' | 'adk' | 'trinitarian' | 'audio' | 'swift' | 'logs' | 'video8k' | 'proposal' | 'tetraplanar' | 'pilot' | 'fourlayer'>('bridge');
+  const [activeTab, setActiveTab] = useState<'console' | 'adk' | 'trinitarian' | 'audio' | 'swift' | 'logs' | 'video8k'>('adk');
 
   // Fetch initial system config & logs
   useEffect(() => {
@@ -82,8 +76,8 @@ export default function App() {
     }
   };
 
-  // Send message to Gemini AI Generative Chat (supports local --demo offline mode)
-  const handleSendMessage = async (text: string, options?: { demoOffline?: boolean }) => {
+  // Send message to Gemini AI Generative Chat
+  const handleSendMessage = async (text: string) => {
     const userMsg: ChatMessage = {
       id: String(Date.now()),
       role: 'user',
@@ -92,21 +86,6 @@ export default function App() {
     };
 
     setMessages(prev => [...prev, userMsg]);
-
-    if (options?.demoOffline) {
-      const localReply: ChatMessage = {
-        id: String(Date.now() + 1),
-        role: 'model',
-        content: 'SIMULACIÓN LOCAL: no se envió tu consulta ni se generó una respuesta con Gemini.',
-        timestamp: new Date().toLocaleTimeString(),
-        isSimulated: true,
-        pulseId: 'DEMO_OFFLINE_LOCAL'
-      };
-      setMessages(prev => [...prev, localReply]);
-      handleAddLog('INFO', 'Consulta ejecutada en modo --demo (sin red)', text.substring(0, 60));
-      return;
-    }
-
     setIsChatLoading(true);
 
     try {
@@ -226,84 +205,6 @@ export default function App() {
         {/* Tab Selector for Mobile / Desktop View Focus */}
         <div className="flex items-center space-x-2 border-b border-[#1a1a1a] pb-2 font-mono overflow-x-auto">
           <button
-            id="tab-policy"
-            onClick={() => setActiveTab('policy')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'policy'
-                ? 'bg-[#091a12] text-[#00ffcc] border border-[#14422b] shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 text-[#00ffcc]" />
-            <span>Política (Policy)</span>
-          </button>
-
-          <button
-            id="tab-bridge"
-            onClick={() => setActiveTab('bridge')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'bridge'
-                ? 'bg-[#1c120c] text-[#FF4400] border border-[#4d2600] shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-[#FF4400]" />
-            <span>Android &amp; Gemini</span>
-          </button>
-
-          <button
-            id="tab-tetraplanar"
-            onClick={() => setActiveTab('tetraplanar')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'tetraplanar'
-                ? 'bg-[#081a21] text-cyan-300 border border-cyan-500/40 shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <Cpu className="w-4 h-4 text-cyan-400" />
-            <span>Planos Tetra-Planar</span>
-          </button>
-
-          <button
-            id="tab-pilot"
-            onClick={() => setActiveTab('pilot')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'pilot'
-                ? 'bg-[#091a12] text-[#00ffcc] border border-[#14422b] shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <Smartphone className="w-4 h-4 text-[#00ffcc]" />
-            <span>Piloto OPPO A40</span>
-          </button>
-
-          <button
-            id="tab-fourlayer"
-            onClick={() => setActiveTab('fourlayer')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'fourlayer'
-                ? 'bg-[#1c120c] text-[#FF4400] border border-[#4d2600] shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <Layers className="w-4 h-4 text-[#ff8c00]" />
-            <span>Demo 4 Capas</span>
-          </button>
-
-          <button
-            id="tab-proposal"
-            onClick={() => setActiveTab('proposal')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
-              activeTab === 'proposal'
-                ? 'bg-[#1c120c] text-[#FF4400] border border-[#4d2600] shadow-md'
-                : 'text-[#888888] hover:text-[#e0e0e0] hover:bg-[#121212]'
-            }`}
-          >
-            <FileText className="w-4 h-4 text-[#FF4400]" />
-            <span>Propuesta NeuroBIN</span>
-          </button>
-
-          <button
             id="tab-adk"
             onClick={() => setActiveTab('adk')}
             className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs transition whitespace-nowrap ${
@@ -396,132 +297,100 @@ export default function App() {
         </div>
 
         {/* Tab 1: Console or All Panels Grid */}
-        {activeTab === 'policy' ? (
-          <div className="w-full">
-            <PolicyPanel config={config} onAddLog={handleAddLog} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* Main Left Column (Console / Visualizer / ADK / Trinitarian) */}
+          <div className="lg:col-span-7 space-y-6">
+            {activeTab === 'adk' && (
+              <AndroidAdkConsole
+                config={config}
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'trinitarian' && (
+              <TrinitarianControlPanel
+                config={config}
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'console' && (
+              <GenerativeConsole
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                isLoading={isChatLoading}
+                onSynthesizeText={handleSynthesizeText}
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'audio' && (
+              <AudioWaveformVisualizer
+                frequencyPulse={config?.frequencyPulse || '97.050GHz'}
+                custodySeal={config?.custodySeal || 'AEA-LOCKED-512-CANTOR-V25'}
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'video8k' && (
+              <Video8kMatrixInspector
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'swift' && (
+              <SwiftCodeInspector
+                config={config}
+                onAddLog={handleAddLog}
+              />
+            )}
+
+            {activeTab === 'logs' && (
+              <SystemLogsPanel
+                logs={logs}
+                onRefreshLogs={fetchLogs}
+                onClearLogs={() => setLogs([])}
+              />
+            )}
           </div>
-        ) : activeTab === 'bridge' ? (
-          <div className="w-full space-y-6">
-            <AndroidGeminiBridgePanel config={config} onAddLog={handleAddLog} />
+
+          {/* Right Column (Secondary Active View Panel) */}
+          <div className="lg:col-span-5 space-y-6">
+            {activeTab === 'trinitarian' ? (
+              <AndroidAdkConsole
+                config={config}
+                onAddLog={handleAddLog}
+              />
+            ) : activeTab === 'adk' ? (
+              <TrinitarianControlPanel
+                config={config}
+                onAddLog={handleAddLog}
+              />
+            ) : activeTab === 'console' ? (
+              <AudioWaveformVisualizer
+                frequencyPulse={config?.frequencyPulse || '97.050GHz'}
+                custodySeal={config?.custodySeal || 'AEA-LOCKED-512-CANTOR-V25'}
+                onAddLog={handleAddLog}
+              />
+            ) : (
+              <GenerativeConsole
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                isLoading={isChatLoading}
+                onSynthesizeText={handleSynthesizeText}
+                onAddLog={handleAddLog}
+              />
+            )}
+
             <SystemLogsPanel
               logs={logs}
               onRefreshLogs={fetchLogs}
               onClearLogs={() => setLogs([])}
             />
           </div>
-        ) : activeTab === 'tetraplanar' ? (
-          <div className="w-full space-y-6">
-            <TetraPlanarPanel config={config} onAddLog={handleAddLog} />
-            <PilotDevicePanel config={config} onAddLog={handleAddLog} />
-          </div>
-        ) : activeTab === 'pilot' ? (
-          <div className="w-full">
-            <PilotDevicePanel config={config} onAddLog={handleAddLog} />
-          </div>
-        ) : activeTab === 'fourlayer' ? (
-          <div className="w-full">
-            <FourLayerDemoPanel onAddLog={handleAddLog} />
-          </div>
-        ) : activeTab === 'proposal' ? (
-          <div className="w-full">
-            <NeuroBinProposalPanel onAddLog={handleAddLog} />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            {/* Main Left Column (Console / Visualizer / ADK / Trinitarian) */}
-            <div className="lg:col-span-7 space-y-6">
-              {activeTab === 'adk' && (
-                <AndroidAdkConsole
-                  config={config}
-                  onAddLog={handleAddLog}
-                />
-              )}
 
-              {activeTab === 'trinitarian' && (
-                <TrinitarianControlPanel
-                  config={config}
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              {activeTab === 'console' && (
-                <GenerativeConsole
-                  messages={messages}
-                  onSendMessage={handleSendMessage}
-                  isLoading={isChatLoading}
-                  onSynthesizeText={handleSynthesizeText}
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              {activeTab === 'audio' && (
-                <AudioWaveformVisualizer
-                  frequencyPulse={config?.frequencyPulse || '97.050GHz'}
-                  custodySeal={config?.custodySeal || 'AEA-LOCKED-512-CANTOR-V25'}
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              {activeTab === 'video8k' && (
-                <Video8kMatrixInspector
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              {activeTab === 'swift' && (
-                <SwiftCodeInspector
-                  config={config}
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              {activeTab === 'logs' && (
-                <SystemLogsPanel
-                  logs={logs}
-                  onRefreshLogs={fetchLogs}
-                  onClearLogs={() => setLogs([])}
-                />
-              )}
-            </div>
-
-            {/* Right Column (Secondary Active View Panel) */}
-            <div className="lg:col-span-5 space-y-6">
-              {activeTab === 'trinitarian' ? (
-                <AndroidAdkConsole
-                  config={config}
-                  onAddLog={handleAddLog}
-                />
-              ) : activeTab === 'adk' ? (
-                <TrinitarianControlPanel
-                  config={config}
-                  onAddLog={handleAddLog}
-                />
-              ) : activeTab === 'console' ? (
-                <AudioWaveformVisualizer
-                  frequencyPulse={config?.frequencyPulse || '97.050GHz'}
-                  custodySeal={config?.custodySeal || 'AEA-LOCKED-512-CANTOR-V25'}
-                  onAddLog={handleAddLog}
-                />
-              ) : (
-                <GenerativeConsole
-                  messages={messages}
-                  onSendMessage={handleSendMessage}
-                  isLoading={isChatLoading}
-                  onSynthesizeText={handleSynthesizeText}
-                  onAddLog={handleAddLog}
-                />
-              )}
-
-              <SystemLogsPanel
-                logs={logs}
-                onRefreshLogs={fetchLogs}
-                onClearLogs={() => setLogs([])}
-              />
-            </div>
-
-          </div>
-        )}
+        </div>
 
         {/* Swift Architecture Details Section */}
         {activeTab !== 'swift' && (
@@ -535,36 +404,16 @@ export default function App() {
 
       {/* Footer */}
       <footer className="bg-[#080808] border-t border-[#1a1a1a] py-6 text-xs text-[#777777] mt-auto font-mono">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center md:text-left">
-            <p className="font-bold text-[#cccccc]">
-              © 2026 CONJUNTO DE CANTOR ARQUITECTURA SOBERANA | NEUROBIN ALEPH-Σ
-            </p>
-            <p>Licensed under the Apache License, Version 2.0. • Postulado: ∞ − n = Capacidad residual operativa perpetua</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center space-x-2">
+            <span className="font-bold text-[#cccccc]">NEUROBIN ALEPH-Σ v28.3.1-OMEGA</span>
+            <span>•</span>
+            <span>Proyecto GCP: <strong className="text-[#FF4400]">cantoriano-leyvajf</strong></span>
           </div>
 
-          <div className="text-center md:text-right space-y-1">
-            <p>
-              Operador: <strong className="text-[#e0e0e0]">José Francisco Cantoriano Leyva (CALF8712186T5)</strong>{' '}
-              <a
-                id="footer-orcid-url"
-                className="underline text-[#ff8c00] hover:text-[#FF4400] transition inline-flex items-center align-middle"
-                href="https://orcid.org/0009-0007-6963-1205"
-                target="_blank"
-                rel="me noopener noreferrer"
-              >
-                <img
-                  src="https://orcid.org/sites/default/files/images/orcid_16x16.png"
-                  className="w-3.5 h-3.5 ml-1 mr-1"
-                  alt="ORCID iD icon"
-                />
-                0009-0007-6963-1205
-              </a>
-            </p>
-            <p>
-              Proyecto Firebase: <strong className="text-[#FF4400]">cantoriano-leyvajf</strong> • Org: <strong className="text-[#cccccc]">josefcorfc-org</strong> • Billing (Cuenta pagada): <strong className="text-[#00ffcc]">Sanqui · 01B478-004B16-40C51C</strong>
-            </p>
-          </div>
+          <p className="text-center sm:text-right">
+            Operador: <strong className="text-[#e0e0e0]">JOSÉ FRANCISCO CANTORIANO LEYVA (CALF8712186T5)</strong>
+          </p>
         </div>
       </footer>
 

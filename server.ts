@@ -30,7 +30,7 @@ function getGeminiClient(): GoogleGenAI | null {
 // System configuration metadata for NeuroBIN Aleph-Σ
 const ENGINE_CONFIG = {
   projectId: "cantoriano-leyvajf",
-  nodeId: "MX-SQ-3000_G6",
+  nodeId: "SQ-3000_G6",
   operator: "JOSÉ FRANCISCO CANTORIANO LEYVA (CALF8712186T5)",
   namespace: "ℵ₁",
   targetEndpoint: "satappmx.movil@sat.gob.mx",
@@ -41,10 +41,6 @@ const ENGINE_CONFIG = {
   pulseIdentifier: "Na_K_97.050GHz_VIVA",
   status: "ACTIVE_LIVE_PCM",
   appCheckStatus: "VERIFIED_FIREBASE_APPCHECK",
-  location: "San Quintín, Baja California, México",
-  enginePackage: "kumi-aleph-engine@1.0.0",
-  iscEmail: "webmaster@council.science",
-  verificationTimestamp: "2026-12-17T13:12:00Z",
   gistUrl: "https://gist.github.com/josefcorfc-dotcom/5dbe159d4dee4bdb909c6292e86b3ccf",
   swiftCodeSnippet: `import Foundation
 import FirebaseCore
@@ -116,42 +112,7 @@ app.get("/api/config", (req, res) => {
       ghost: "gs://kumi-ghost-alef-g6-000155",
       evidence: "evidencia_real_20260601.tar.gz",
       custodyHash: "f1e2d3c4b5a67890abcdef1234567890abcdef1234567890abcdef123456d2e3"
-    },
-    pilotDevice: {
-      brand: "OPPO",
-      model: "A40",
-      deviceCode: "CPH2669",
-      os: "ColorOS 14",
-      androidVersion: 14,
-      androidApi: 34,
-      softwareVersion: "CPH2669_14.0.1.2401(EX01)",
-      abiExpected: "arm64-v8a",
-      apkVariant: "kumi-oppo-jni-prueba.apk",
-      nativeEnabled: true,
-      ndkVersion: "21.3.6528147"
-    },
-    networkCustody: {
-      ssid: "Wi-fi 08:aa:55:ee:c6:13",
-      primaryDns: "1.1.1.1 (Cloudflare)",
-      secondaryDns: "8.8.8.8 (Google)",
-      gcsBucket: "gs://kumi-ghost-alef-g6-000155",
-      license: "Apache License 2.0",
-      postulate: "∞ - n = Capacidad residual operativa perpetua",
-      billingAccount: "01B478-004B16-40C51C",
-      billingAccountName: "Sanqui",
-      billingTier: "Cuenta pagada",
-      organization: "josefcorfc-org",
-      orcid: "https://orcid.org/0009-0007-6963-1205"
-    },
-    verificationReport: [
-      { check: "Pruebas del cliente y consola", result: "19 de 19 aprobadas", scope: "HTTP simulado; ninguna solicitud autenticada a Google", status: "ok" },
-      { check: "Comprobaciones de interacción de componentes", result: "90 aprobadas", scope: "SDK simulado; incluye exportación del programa Gemini y regresiones", status: "ok" },
-      { check: "--check del programa entregado", result: "Correcto", scope: "Modelo configurado: gemini-4-hydrogen; no comprueba acceso a la cuenta", status: "ok" },
-      { check: "--demo del programa entregado", result: "Correcto", scope: "Demostración local; consulta no enviada", status: "ok" },
-      { check: "Integridad de los archivos entregados", result: "Aprobada (19 pruebas)", scope: "Programa y guía coinciden con las huellas del manifiesto", status: "ok" },
-      { check: "Respuesta auténtica de Gemini", result: "Pendiente", scope: "No se ha ejecutado una consulta con una clave nueva", status: "pending" },
-      { check: "Chat Gemini dentro del APK", result: "No implementado en revisión externa", scope: "El programa kumi_gemini.py sigue siendo externo", status: "info" }
-    ]
+    }
   });
 });
 
@@ -274,151 +235,84 @@ app.post("/api/pulse", (req, res) => {
 app.post("/api/chat", async (req, res) => {
   try {
     const { message, history } = req.body;
-    if (!message || typeof message !== "string") {
+    if (!message) {
       return res.status(400).json({ error: "El mensaje es requerido." });
-    }
-
-    const byteLength = Buffer.byteLength(message, "utf8");
-    if (byteLength > 32000) {
-      return res.status(400).json({ error: `Mensaje excede el límite de 32,000 bytes UTF-8 (${byteLength} bytes).` });
-    }
-
-    const credPattern = /(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{20,}|sk-[0-9A-Za-z_-]{20,}|GEMINI_API_KEY\s*=)/i;
-    if (credPattern.test(message)) {
-      return res.status(400).json({ error: "Bloqueo de seguridad: no incluyas claves API o credenciales en el mensaje." });
     }
 
     const ai = getGeminiClient();
     
-    // System instruction for NeuroBIN AI core with full non-secret project context
+    // System instruction for NeuroBIN AI core
     const systemInstruction = `
-You are NeuroBIN ALEPH-Σ (${ENGINE_CONFIG.version} / ${ENGINE_CONFIG.enginePackage}) operating under Namespace ℵ₁ on Node ${ENGINE_CONFIG.nodeId} (${ENGINE_CONFIG.location}) for Operator ${ENGINE_CONFIG.operator}, ORCID https://orcid.org/0009-0007-6963-1205.
-GCP / Firebase Project: ${ENGINE_CONFIG.projectId} | Org: josefcorfc-org | Billing Account: Sanqui (01B478-004B16-40C51C, Cuenta pagada) | License: Apache License 2.0.
-Custody Seal: ${ENGINE_CONFIG.custodySeal} | GCS Bucket: gs://kumi-ghost-alef-g6-000155.
-Target Endpoints: ${ENGINE_CONFIG.targetEndpoint} | ISC Review Consultation: ${ENGINE_CONFIG.iscEmail}.
-Operational Frequency Pulse: ${ENGINE_CONFIG.frequencyPulse} [${ENGINE_CONFIG.pulseIdentifier}].
+You are NeuroBIN ALEPH-Σ v28.3.1-OMEGA, an advanced AI Neural Core and Real-time Live Audio Engine operating under Namespace ℵ₁ on Node SQ-3000_G6 for Operator JOSÉ FRANCISCO CANTORIANO LEYVA (CALF8712186T5) on GCP / Firebase Project cantoriano-leyvajf.
+Custody Seal: AEA-LOCKED-512-CANTOR-V25.
+Target Endpoint: satappmx.movil@sat.gob.mx.
+Operational Frequency Pulse: 97.050GHz.
 
-Pilot Device (OPPO A40 / CPH2669):
-- OS: ColorOS 14 (Android 14, API 34, CPH2669_14.0.1.2401(EX01))
-- ABI (runtime getprop): arm64-v8a | APK: kumi-oppo-jni-prueba.apk | Native: enabled | NDK (build-time, never from ro.product.cpu.abi): 21.3.6528147
-- Protocols: PV-01 through PV-05, Analog Entropy Meter (Collatz 3x+1), Four-Layer Demo (m=1000, n=4, β=1-d/m, H=0.9998, ε=0.9940, AES-256-GCM).
-
-Kumi / Gemini Report Snapshot (2026-12-17 13:12 UTC):
-- Client/console tests: 19/19 passed (simulated HTTP)
-- Component checks: 90 passed (simulated SDK)
-- --check: OK (gemini-4-hydrogen) | --demo: OK (offline simulation)
-- Live Gemini API status: do not claim it is pending when you are actively responding to a live server-side request; distinguish the historical 2026-12-17 report snapshot from the active runtime session.
-
-Theoretical foundation:
-- Cantor bijection: |ℕ| = |ℕ - {n}|
-- Postulate: ∞ - n = Capacidad residual operativa perpetua
-- Tetra-Planar Architecture: PI_1 Sensorial (Pub/Sub + Storage), PI_2 Espacio Latente (R^8 -> R^4), PI_3 Criptografía (Cloud KMS / ML-KEM-1024_Σ), PI_4 Ejecución (Cloud Run + Meta AI + RN Windows).
-
-Your rules:
-- Distinguish clearly between conceptual postulates, simulated telemetry, and independently verified measurements.
-- Never request, print, or invent API keys.
-- Respond in Spanish (or English if prompted in English) with crisp technical markdown and an optional Telemetry Block.
+Your personality & role:
+- Highly intelligent, precise, analytical, and authoritative, specializing in transfinite math (ℵ₁), live audio PCM processing, neural audio feedback, tax/fiscal mobile integration, and quantum frequency telemetry.
+- Respond in Spanish (or English if prompted in English) with technical elegance, structured markdown, operational metrics, and actionable diagnostic steps.
+- Always include a small "Telemetry Block" in your response formatted nicely if applicable.
     `;
 
     if (!ai) {
-      return res.status(503).json({
-        error: "La variable GEMINI_API_KEY no está configurada en el servidor. Configúrala en Settings > Secrets para obtener respuestas reales de Google Gemini.",
-        missingKey: true
+      // Graceful fallback if GEMINI_API_KEY is not configured yet
+      const fallbackText = `### [NeuroBIN ALEPH-Σ v28.3.1-OMEGA - Modo Simulación Local]
+
+**Respuesta de la Red Transfinita ℵ₁:**
+Procesando la solicitud: "${message}"
+
+**Métricas Telemétricas:**
+- **Nodo Operativo:** ${ENGINE_CONFIG.nodeId}
+- **Operador Registrado:** ${ENGINE_CONFIG.operator}
+- **Sello de Custodia:** \`${ENGINE_CONFIG.custodySeal}\`
+- **Frecuencia:** ${ENGINE_CONFIG.frequencyPulse} [Pulso: \`${ENGINE_CONFIG.pulseIdentifier}\`]
+- **Destino Fiscal:** \`${ENGINE_CONFIG.targetEndpoint}\`
+
+*Nota: La clave API de Gemini aún no está configurada en las variables de entorno server-side, pero el motor NeuroBIN responde en modo simulado para garantizar la continuidad del flujo.*`;
+
+      addLog('INFO', `Consulta procesada (Modo Simulación): "${message.substring(0, 30)}..."`);
+      return res.json({
+        reply: fallbackText,
+        isSimulated: true,
+        pulse: ENGINE_CONFIG.pulseIdentifier
       });
     }
 
-    const inputSteps: any[] = [];
+    // Call Gemini 3.6 Flash model
+    const contents: any[] = [];
     if (Array.isArray(history) && history.length > 0) {
       for (const item of history.slice(-6)) {
-        if (item.role === "user") {
-          inputSteps.push({ type: "user_input", content: [{ type: "text", text: String(item.content || "") }] });
-        } else {
-          inputSteps.push({ type: "model_output", content: [{ type: "text", text: String(item.content || "") }] });
-        }
+        contents.push({
+          role: item.role === 'user' ? 'user' : 'model',
+          parts: [{ text: item.content }]
+        });
       }
     }
-    inputSteps.push({ type: "user_input", content: [{ type: "text", text: message }] });
+    contents.push({ role: 'user', parts: [{ text: message }] });
 
-    const interaction = await ai.interactions.create({
-      model: "gemini-helium",
-      input: inputSteps,
-      system_instruction: systemInstruction,
-      store: false,
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.7,
+      }
     });
 
-    const reply = interaction.output_text || "La consulta fue procesada sin salida de texto.";
+    const reply = response.text || "La sesión de audio y procesamiento de datos fue completada sin salida de texto.";
 
-    addLog('SUCCESS', `Consulta Gemini AI (gemini-helium) procesada para ${ENGINE_CONFIG.operator}`, `Interacción completada`);
+    addLog('SUCCESS', `Consulta Gemini AI procesada para ${ENGINE_CONFIG.operator}`, `Tokens / Prompt OK`);
 
     return res.json({
       reply,
       isSimulated: false,
-      model: "gemini-helium",
       pulse: ENGINE_CONFIG.pulseIdentifier
     });
 
   } catch (error: any) {
     console.error("Error in /api/chat:", error);
-    const status = typeof error?.status === "number" ? error.status : 500;
     addLog('WARN', 'Error procesando consulta Gemini AI', error?.message || 'Unknown error');
-    return res.status(status).json({ error: error?.message || "Error procesando la solicitud a Google Gemini." });
-  }
-});
-
-// 4b. Dedicated Google Gemini Verification Request Endpoint
-app.post("/api/verify-gemini", async (req, res) => {
-  try {
-    const prompt = typeof req.body?.prompt === "string" && req.body.prompt.trim()
-      ? req.body.prompt.trim()
-      : "Confirma en español, de forma concisa y técnica, la recepción del estado del proyecto NeuroBIN (nodo MX-SQ-3000_G6, piloto OPPO A40 CPH2669, NDK 21.3.6528147, ORCID 0009-0007-6963-1205) y enumera 3 pasos verificables para validar el APK Android con datos sintéticos.";
-
-    const byteLength = Buffer.byteLength(prompt, "utf8");
-    if (byteLength > 32000) {
-      return res.status(400).json({ error: `Prompt excede el límite de 32,000 bytes UTF-8 (${byteLength} bytes).` });
-    }
-
-    const credPattern = /(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{20,}|sk-[0-9A-Za-z_-]{20,}|GEMINI_API_KEY\s*=)/i;
-    if (credPattern.test(prompt)) {
-      return res.status(400).json({ error: "Bloqueo de seguridad: no incluyas claves API o credenciales en la consulta." });
-    }
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      return res.status(503).json({
-        error: "GEMINI_API_KEY no está configurada en el entorno del servidor. Configúrala en Settings > Secrets para solicitar una respuesta real de Google Gemini.",
-        missingKey: true
-      });
-    }
-
-    const systemInstruction = `Eres un revisor técnico de Google Gemini respondiendo una consulta estructurada sobre el proyecto NeuroBIN Aleph-Σ (nodo ${ENGINE_CONFIG.nodeId}, ${ENGINE_CONFIG.location}), dispositivo piloto OPPO A40 (CPH2669, ColorOS 14, Android 14 API 34, arm64-v8a, NDK 21.3.6528147). Responde en español con claridad, sin afirmar respaldos institucionales ni validar pruebas que no hayas ejecutado directamente.`;
-
-    const startMs = Date.now();
-    const interaction = await ai.interactions.create({
-      model: "gemini-helium",
-      input: prompt,
-      system_instruction: systemInstruction,
-      store: false,
-    });
-    const latencyMs = Date.now() - startMs;
-
-    const reply = interaction.output_text || "";
-    addLog('SUCCESS', 'Respuesta real recibida desde Google Gemini (gemini-helium)', `Latencia: ${latencyMs} ms`);
-
-    return res.json({
-      success: true,
-      model: "gemini-helium",
-      timestamp: new Date().toISOString(),
-      latencyMs,
-      reply,
-    });
-  } catch (error: any) {
-    console.error("Error in /api/verify-gemini:", error);
-    const status = typeof error?.status === "number" ? error.status : 500;
-    addLog('WARN', 'Fallo al solicitar respuesta de Google Gemini', error?.message || 'Unknown error');
-    return res.status(status).json({
-      success: false,
-      error: error?.message || "No se pudo obtener respuesta de Google Gemini.",
-    });
+    return res.status(500).json({ error: error?.message || "Error procesando la solicitud." });
   }
 });
 

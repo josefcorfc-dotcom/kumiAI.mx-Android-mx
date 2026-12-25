@@ -1,38 +1,3 @@
-export interface PilotDeviceInfo {
-  brand: string;
-  model: string;
-  deviceCode: string;
-  os: string;
-  androidVersion: number;
-  androidApi: number;
-  softwareVersion: string;
-  abiExpected: string;
-  apkVariant: string;
-  nativeEnabled: boolean;
-  ndkVersion: string;
-}
-
-export interface NetworkCustodyInfo {
-  ssid: string;
-  primaryDns: string;
-  secondaryDns: string;
-  gcsBucket: string;
-  license: string;
-  postulate: string;
-  billingAccount: string;
-  billingAccountName?: string;
-  billingTier?: string;
-  organization?: string;
-  orcid: string;
-}
-
-export interface VerificationItem {
-  check: string;
-  result: string;
-  scope: string;
-  status: 'ok' | 'pending' | 'info';
-}
-
 export interface EngineConfig {
   projectId: string;
   nodeId: string;
@@ -48,11 +13,6 @@ export interface EngineConfig {
   appCheckStatus: string;
   gistUrl: string;
   swiftCodeSnippet: string;
-  location?: string;
-  enginePackage?: string;
-  iscEmail?: string;
-  verificationTimestamp?: string;
-  verificationReport?: VerificationItem[];
   githubRepo?: string;
   gistHubUrl?: string;
   androidPackage?: string;
@@ -62,8 +22,6 @@ export interface EngineConfig {
     evidence: string;
     custodyHash: string;
   };
-  pilotDevice?: PilotDeviceInfo;
-  networkCustody?: NetworkCustodyInfo;
 }
 
 export interface TrinitarianState {
